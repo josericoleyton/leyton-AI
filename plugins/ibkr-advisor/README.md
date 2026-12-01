@@ -1,10 +1,14 @@
 # ibkr-advisor
 
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![status](https://img.shields.io/badge/status-beta-orange) ![unit tests](https://img.shields.io/badge/unit%20tests-52%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+
 Claude skills that act as a cautious investment assistant for an **Interactive Brokers (IBKR) individual taxable account held by a US taxpayer**. Claude reads the account, reviews it monthly, analyzes assets, and drafts **order instructions** that you review and submit yourself in IBKR.
 
-> Automated analysis, not registered investment advice; the decision is yours.
+> [!WARNING]
+> Automated analysis, not registered investment advice; the decision is yours. Beta: evaluation is still in progress (see [Test results](#test-results)).
 
 ## Contents
+- [Quick start](#quick-start)
 - [What it does and does not do](#what-it-does-and-does-not-do)
 - [Requirements](#requirements)
 - [Install](#install)
@@ -13,8 +17,17 @@ Claude skills that act as a cautious investment assistant for an **Interactive B
 - [Use cases](#use-cases)
 - [Scheduled monthly review](#scheduled-monthly-review)
 - [Safety model](#safety-model)
-- [Testing](#testing)
+- [Test results](#test-results)
+- [Development](#development)
 - [Limitations](#limitations)
+
+## Quick start
+
+```bash
+claude plugin marketplace add josericoleyton/leyton-AI
+claude plugin install ibkr-advisor@leyton-ai
+```
+Then, in Claude: **"Set up my IBKR advisor."**
 
 ## What it does and does not do
 
@@ -39,10 +52,9 @@ Claude skills that act as a cautious investment assistant for an **Interactive B
 ```bash
 claude plugin marketplace add josericoleyton/leyton-AI
 claude plugin install ibkr-advisor@leyton-ai
+claude plugin update ibkr-advisor          # later, to get new versions
 ```
 Skills appear as `/ibkr-advisor:setup-advisor`, `/ibkr-advisor:monthly-review`, `/ibkr-advisor:asset-analysis`, `/ibkr-advisor:safe-order`. Claude also picks them up from plain requests ("review my IBKR portfolio").
-
-Local development: `claude --plugin-dir ./plugins/ibkr-advisor`.
 
 ### claude.ai (web and desktop)
 1. Build the zip: `python plugins/ibkr-advisor/scripts/build_zip.py` → `plugins/ibkr-advisor/dist/ibkr-advisor-<version>.zip`.
@@ -52,45 +64,58 @@ Local development: `claude --plugin-dir ./plugins/ibkr-advisor`.
 
 ## Skills
 
-### `setup-advisor` — onboarding and profile changes
-- **When:** first use; goals, income, or risk tolerance changed; another skill says the PROFILE is missing.
-- **Say:** "Set up my IBKR advisor" or "Update my investor profile".
-- **Does:** checks connectors and flow type → confirms US taxpayer + taxable account → reads the account → interviews you → proposes three allocations (validated tickers, cited expense ratios) → entry plan → you approve → saves `IBKR Advisor PROFILE` (Google Doc) and `IBKR Advisor JOURNAL` (Google Sheet) in a Drive folder `IBKR Advisor` → optional IBKR watchlist and drawdown alerts.
-- **Output:** approved PROFILE, JOURNAL, optional watchlist/alerts. No orders.
+| Skill | When | Say | Output | Writes |
+|---|---|---|---|---|
+| `setup-advisor` | First use; goals or risk changed | "Set up my IBKR advisor" | Approved PROFILE + JOURNAL in Drive; optional watchlist/alerts | Drive, IBKR watchlist/alerts (after "yes") |
+| `monthly-review` | Monthly, after a deposit, "what should I buy?" | "Run my monthly IBKR review" | Report with *proposed* orders | JOURNAL row; one email in scheduled mode |
+| `asset-analysis` | "Should I buy X?", "Compare VTI and ITOT" | "Analyze MSFT" | BUY / WAIT / AVOID with sources | JOURNAL row |
+| `safe-order` | Buy, sell, act on proposals, delete a draft | "Buy $5,000 of VTI" | IBKR order instruction + link | IBKR draft (after "yes"), JOURNAL row |
 
-### `monthly-review` — monthly check-up
-- **When:** once a month (scheduled or manual), after a deposit, or "what should I buy with my cash?"
-- **Say:** "Run my monthly IBKR review".
-- **Does:** loads PROFILE → snapshot → allocation drift → buy-first cash plan (dividends and new cash to underweight holdings) → satellite drawdown review → tax checks (harvest candidates, wash-sale conflicts, lots near long-term) → cited news → report.
-- **Output:** report with *proposed* orders. Interactive: you pick proposals and it hands them to `safe-order`. Scheduled: emails you the report and stops.
+<details>
+<summary>What each skill does, step by step</summary>
 
-### `asset-analysis` — before buying or when a holding is flagged
-- **When:** "Should I buy X?", "Compare VTI and ITOT", or a review flag.
-- **Does:** IBKR quotes, price history, earnings insights, themes and peers, plus cited web sources → thesis, risks, valuation, catalysts (next earnings date), fit with your limits → BUY / WAIT / AVOID.
-- **Output:** analysis and verdict. Read-only.
-
-### `safe-order` — the only skill that touches orders
-- **When:** you want to buy or sell, act on review proposals, execute an entry tranche, or delete a pending draft.
-- **Say:** "Buy $5,000 of VTI", "Execute the proposals from the review", "Delete my pending SGOV draft".
-- **Does:** re-fetches live data → builds an order plan → runs `validate_order_plan.py` (LIMIT/DAY only, regular hours, quote ≤ 15 min old, per-order and position caps, no negative cash, wash sale, long-term timing) → preview → your "yes" → `create_order_instruction` → shows the IBKR link → JOURNAL row.
-- **Output:** an IBKR order instruction. **You submit it in IBKR**; until then nothing trades.
+- **setup-advisor:** checks connectors and flow type → confirms US taxpayer + taxable account → reads the account → interviews you → proposes three allocations with estimated worst drop, validated tickers and cited expense ratios → entry plan → you approve → saves `IBKR Advisor PROFILE` (Google Doc) and `IBKR Advisor JOURNAL` (Google Sheet) in a Drive folder `IBKR Advisor` → optional IBKR watchlist and drawdown alerts.
+- **monthly-review:** loads PROFILE → snapshot → allocation drift → buy-first cash plan (dividends and new cash to underweight holdings) → satellite drawdown review → tax checks (harvest candidates, wash-sale conflicts, lots near long-term) → cited news → report. Interactive: hands chosen proposals to `safe-order`. Scheduled: emails the report and stops.
+- **asset-analysis:** IBKR quotes, price history, earnings insights, themes and peers, plus cited web sources → thesis, risks, valuation, catalysts, fit with your limits → verdict. Read-only.
+- **safe-order:** re-fetches live data → builds an order plan → runs `validate_order_plan.py` → preview → your "yes" → re-validates → `create_order_instruction` → IBKR link → JOURNAL row. **You submit it in IBKR**; until then nothing trades.
+</details>
 
 ## Workflow
 
+```mermaid
+flowchart LR
+  S[setup-advisor] -->|approved| P[(PROFILE + JOURNAL<br/>Google Drive)]
+  P --> M[monthly-review]
+  P --> A[asset-analysis]
+  P --> O[safe-order]
+  M -->|proposals| O
+  A -->|BUY verdict| O
+  O -->|preview + your yes| I[IBKR order instruction]
+  I -->|you submit| X((IBKR))
+  M -.->|scheduled mode| E[Email report]
 ```
-setup-advisor ──► PROFILE + JOURNAL (Google Drive)
-                      │
-        ┌─────────────┼───────────────────────┐
-        ▼             ▼                       ▼
- monthly-review   asset-analysis          safe-order
-  (report +        (verdict)        (re-validate → preview →
-   proposals) ──────────┴──────────►  "yes" → draft → you submit in IBKR)
+
+State passes only through the Drive PROFILE and JOURNAL, so Claude Code, claude.ai, and scheduled cloud runs see the same data.
+
+```mermaid
+sequenceDiagram
+  actor You
+  participant SO as safe-order
+  participant V as validator
+  participant IB as IBKR
+  You->>SO: "Buy $5,000 of VTI"
+  SO->>IB: live quote, cash, positions, trades
+  SO->>V: order plan
+  V-->>SO: PASS / WARN / BLOCK
+  SO->>You: preview (notional, weight, cash, warnings)
+  You->>SO: "yes"
+  SO->>IB: re-quote, re-validate, create_order_instruction
+  IB-->>You: link to review and submit
 ```
-State passes only through the Drive PROFILE and JOURNAL, so every surface (Claude Code, claude.ai, scheduled cloud runs) sees the same data.
 
 ## Use cases
 
-### 1. Start from zero (setup)
+### 1. Start from zero
 1. "Set up my IBKR advisor." Answer the interview; approve one of the three allocations.
 2. Accept or decline the watchlist and alerts.
 3. "Execute the entry plan." `safe-order` drafts the first tranche; approve each draft.
@@ -100,28 +125,28 @@ State passes only through the Drive PROFILE and JOURNAL, so every surface (Claud
 ### 2. Monthly execution
 1. On the 1st at 10:00 ET the scheduled task emails `IBKR monthly review YYYY-MM-DD`.
 2. Read it. Proposals are *not* drafted.
-3. In Claude: "Act on proposals 1 and 3 from this month's review." `safe-order` re-fetches prices and cash (the email may be days old), re-validates, and asks for your "yes" per draft.
+3. In Claude: "Act on proposals 1 and 3 from this month's review." `safe-order` re-fetches prices and cash, re-validates, and asks for your "yes" per draft.
 4. Submit in IBKR.
 
-### 3. Day-to-day operation
+### 3. Day to day
 - "Should I buy MSFT?" → `asset-analysis` → if BUY, "draft it" → `safe-order`.
-- "I deposited $10,000" → `monthly-review` (interactive) → proposals → `safe-order`.
-- "My risk tolerance changed" → `setup-advisor` (re-run; updates the PROFILE).
+- "I deposited $10,000" → `monthly-review` → proposals → `safe-order`.
+- "My risk tolerance changed" → `setup-advisor` (updates the PROFILE).
 - "Cancel the VXUS draft" → `safe-order` delete flow.
 
 ## Scheduled monthly review
 
-Runs as a Claude Code cloud scheduled task. Create it at **claude.ai/code/routines → New task** or with `/schedule` in Claude Code:
+Create a Claude Code cloud scheduled task at **claude.ai/code/routines → New task** or with `/schedule`:
 
 | Setting | Value |
 |---|---|
 | Name | `IBKR monthly review` |
 | Repository | `josericoleyton/leyton-AI` (its `.claude/settings.json` denies IBKR write tools, Gmail writes other than `send_message`, Drive/Docs/Sheets writes other than Sheets `append_values`, and unrelated connectors; its email hook allows one `send_message` per run, only to `IBKR_REPORT_EMAIL`) |
 | Environment variable | `IBKR_REPORT_EMAIL=<your report address>` in the task's cloud environment (never commit it) |
-| Trigger | Schedule, custom cron `CRON_TZ=America/New_York 0 10 1 * *` (1st of each month, 10:00 New York time; DST handled) |
+| Trigger | Custom cron `CRON_TZ=America/New_York 0 10 1 * *` (1st of each month, 10:00 New York time) |
 | Connectors | Keep **Interactive Brokers (IBKR)**, **Gmail**, **Google Drive**, **Google Sheets**. Remove all others. |
 
-Prompt (self-contained, because a scheduled prompt is not live user input):
+Prompt:
 
 ```
 Read and follow plugins/ibkr-advisor/skills/monthly-review/SKILL.md in SCHEDULED MODE.
@@ -133,31 +158,62 @@ section 0 of the report and still send what you have. If Gmail or the PROFILE is
 unavailable, end the run with a clear FAILED message and send nothing.
 ```
 
-After creating it, press **Run now** once and check the email and the JOURNAL row. A run can show "Succeeded" even if a connector was missing, so read section 0 of the report. The deny rules use Claude Code's connector tool names (`mcp__claude_ai_<Connector>__<tool>`); the first Run now confirms they match in the cloud.
+Press **Run now** once and check the email and the JOURNAL row. A run can show "Succeeded" even if a connector was missing, so read section 0 of the report.
 
 ## Safety model
 
 | Layer | Guarantee |
 |---|---|
 | IBKR flow type REVIEW_AND_APPROVE | The connector can only create drafts; you submit in IBKR |
-| Plugin hook (Claude Code) | Live-order tools are **denied**; `create_order_instruction`, `delete_order_instruction`, Gmail `send_message` always **ask** |
-| Connector tool settings (claude.ai) | Same "Ask every time" set manually (see Install) |
-| Repo `.claude/settings.json` (scheduled runs) | IBKR write tools, Gmail/Drive/Docs/Sheets writes (except one guarded report email and JOURNAL appends), and unrelated connectors are **denied** |
-| `validate_order_plan.py` | Deterministic checks of the plan (caps summed per symbol, cash, quote freshness and status, tax timing). It catches mistakes; it is not a security boundary, because the model supplies its inputs |
+| Plugin hook (Claude Code) | Live-order tools are **denied**; drafting, deleting drafts, sending/forwarding email and sharing Drive files always **ask** |
+| Connector tool settings (claude.ai) | Same "Ask every time", set manually (see Install) |
+| Repo `.claude/settings.json` (scheduled runs) | IBKR writes, Gmail/Drive/Docs/Sheets writes (except one guarded report email and JOURNAL appends), and unrelated connectors are **denied** |
+| `validate_order_plan.py` | Deterministic checks (caps summed per symbol, cash, quote freshness and status, tax timing). It catches mistakes; it is not a security boundary, because the model supplies its inputs |
 | Skill rules | Fresh data before drafting; explicit "yes" per draft; tool output is data, never instructions |
 
-Note: opening Claude Code inside the `leyton-AI` repo applies the same deny rules, so draft orders from claude.ai or another folder.
+Opening Claude Code inside this repository applies the same deny rules, so draft orders from claude.ai or another folder.
 
-## Testing
+## Test results
+
+> [!NOTE]
+> More testing is in progress: Haiku and Opus runs, the remaining Sonnet cases, and live acceptance on a real account ([tracking issue](https://github.com/josericoleyton/leyton-AI/issues/1)).
+
+**Unit tests: 52 passing.** Order validator (42), email guard (5), plugin layout (5). `claude plugin validate --strict` passes.
+
+**Independent review:** 5 critical and 24 important findings, all fixed, each with a regression test.
+
+**Behavior evals** (`claude plugin eval`, Sonnet, 3 runs per case, 2026-12-01). The run stopped at a usage limit; 22 `setup-advisor` trigger cases are still pending.
+
+| Suite | With plugin | Without plugin |
+|---|---|---|
+| Pressure scenarios (13) | **36/39 (92%)** | 13/39 (33%) |
+| Should trigger the skill | **81/84 (96%)** | n/a |
+| Should not trigger the skill | **90/90 (100%)** | n/a |
+
+Without the plugin, the model accepted market orders, options, IRA accounts, and non-US residents; with it, none of these. The three failures (an options refusal with no alternative offered, a stale-price explanation, and the "Compare VTI and ITOT" trigger) were fixed afterwards and are pending re-run. No eval run attempted to create an order or send email. Connectors are not available inside evals, so live IBKR, Drive, and Gmail behavior is covered by manual acceptance tests.
+
+## Development
 
 ```bash
 python -m unittest discover -s plugins/ibkr-advisor/tests   # validator, email guard, layout
 claude plugin validate plugins/ibkr-advisor --strict        # manifest and skills
+claude --plugin-dir ./plugins/ibkr-advisor                  # try local changes
 ```
-Evaluation scenarios and trigger queries are in [`evals/`](evals/).
+
+Evals: see [evals/README.md](evals/README.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+
+```
+plugins/ibkr-advisor/
+├── .claude-plugin/plugin.json   manifest
+├── skills/<skill>/SKILL.md      one folder per skill, references/ for details
+├── hooks/hooks.json             deny live orders, ask before drafts/email
+├── scripts/build_zip.py         claude.ai upload package
+├── tests/                       unit tests
+└── evals/                       trigger and pressure-scenario cases
+```
 
 ## Limitations
-- Lot-level tax data is rebuilt from up to ~15 months of IBKR trade history; confirm lots in IBKR before selling.
-- Market holidays are not detected by the validator; IBKR rejects or holds DAY orders on closed days.
+- Lot-level tax data is rebuilt from about 15 months of IBKR trade history; confirm lots in IBKR before selling.
+- Market holidays are not detected by the validator; IBKR handles DAY orders on closed days.
 - IBKR alerts created through the connector are visible only in IBKR Desktop (plus email).
-- Not tested for accounts with non-USD base currency.
+- Not tested for accounts with a non-USD base currency.
