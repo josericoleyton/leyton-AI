@@ -1,0 +1,8 @@
+{
+  "name": "ibkr-advisor",
+  "version": "0.1.0",
+  "description": "IBKR investment advisor for US taxpayers: profile setup, monthly portfolio review, asset analysis, and validated order-instruction drafting with explicit approval.",
+  "author": { "name": "josericoleyton" },
+  "license": "MIT",
+  "keywords": ["ibkr", "interactive-brokers", "investing", "portfolio"]
+}
