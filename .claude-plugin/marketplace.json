@@ -1,0 +1,11 @@
+{
+  "name": "leyton-ai",
+  "owner": { "name": "josericoleyton" },
+  "plugins": [
+    {
+      "name": "ibkr-advisor",
+      "source": "./plugins/ibkr-advisor",
+      "description": "IBKR investment advisor skills for US taxpayers."
+    }
+  ]
+}

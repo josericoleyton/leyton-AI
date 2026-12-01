@@ -1,0 +1,25 @@
+{
+  "description": "Hard guards for ibkr-advisor: never place live IBKR orders; always ask before drafting an order instruction or sending email.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*Interactive_Brokers.*__(submit_order|modify_order|cancel_order|answer_order_question|preview_order)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"ibkr-advisor: live order tools are blocked. Draft an order instruction with safe-order instead.\"}}'"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*Interactive_Brokers.*__(create_order_instruction|delete_order_instruction)|mcp__.*Gmail__(send_message|forward|reply|create_draft)|mcp__.*Google_Drive__share_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"ibkr-advisor: this drafts an IBKR order or sends data out; confirm it yourself.\"}}'"
+          }
+        ]
+      }
+    ]
+  }
+}

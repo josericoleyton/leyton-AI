@@ -31,3 +31,8 @@ next-env.d.ts
 
 # superpowers sdd
 .superpowers/sdd/
+
+# ibkr-advisor build output
+plugins/ibkr-advisor/dist/
+__pycache__/
+plugins/ibkr-advisor/evals/results/
