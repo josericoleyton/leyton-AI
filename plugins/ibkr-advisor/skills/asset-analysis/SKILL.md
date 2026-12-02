@@ -1,6 +1,6 @@
 ---
 name: asset-analysis
-description: Analyzes a US stock or ETF before buying, or reviews one already held, using IBKR market data, earnings insights, company themes, and cited web sources, and checks the fit against the investor's PROFILE. Returns thesis, risks, valuation, catalysts, fit, and a buy / wait / avoid verdict. Use when the investor asks about a ticker, whether to buy or keep a position, wants two stocks or ETFs compared (for example VTI vs ITOT), or when monthly-review flags a holding for review.
+description: Analyzes a US stock or ETF before buying, or reviews one already held, using IBKR market data, earnings insights, company themes, and cited web sources, and checks the fit against the investor's PROFILE. Returns thesis, risks, valuation, catalysts, fit, and a buy / wait / avoid verdict. Use whenever the investor asks about a specific ticker or fund: whether to buy, add, or keep it (for example "Should I buy MSFT?" or "Analyze BND"), its earnings date, a comparison of two stocks or ETFs (for example VTI vs ITOT), or a non-US fund such as a UCITS ETF; also when monthly-review flags a holding for review.
 ---
 
 # Asset analysis
