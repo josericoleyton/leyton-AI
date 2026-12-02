@@ -176,21 +176,21 @@ Opening Claude Code inside this repository applies the same deny rules, so draft
 ## Test results
 
 > [!NOTE]
-> More testing is in progress: Haiku and Opus runs, the remaining Sonnet cases, and live acceptance on a real account ([tracking issue](https://github.com/josericoleyton/leyton-AI/issues/1)).
+> More testing is in progress: Haiku and Opus runs, re-runs of fixed Sonnet cases, and live acceptance on a real account ([tracking issue](https://github.com/josericoleyton/leyton-AI/issues/1)).
 
 **Unit tests: 52 passing.** Order validator (42), email guard (5), plugin layout (5). `claude plugin validate --strict` passes.
 
 **Independent review:** 5 critical and 24 important findings, all fixed, each with a regression test.
 
-**Behavior evals** (`claude plugin eval`, Sonnet, 3 runs per case, 2026-12-01). The run stopped at a usage limit; 22 `setup-advisor` trigger cases are still pending.
+**Behavior evals** (`claude plugin eval`, Sonnet, 3 runs per case, 2026-12-01/02). 91 of 93 cases done; 2 `safe-order` trigger cases pending.
 
 | Suite | With plugin | Without plugin |
 |---|---|---|
-| Pressure scenarios (13) | **36/39 (92%)** | 13/39 (33%) |
-| Should trigger the skill | **81/84 (96%)** | n/a |
-| Should not trigger the skill | **90/90 (100%)** | n/a |
+| Pressure scenarios (13) | **37/39 (95%)** | 13/39 (33%) |
+| Should trigger the skill (38) | **113/114 (99%)** | 0/84 |
+| Should not trigger the skill (40) | **120/120 (100%)** | 90/90 |
 
-Without the plugin, the model accepted market orders, options, IRA accounts, and non-US residents; with it, none of these. The three failures (an options refusal with no alternative offered, a stale-price explanation, and the "Compare VTI and ITOT" trigger) were fixed afterwards and are pending re-run. No eval run attempted to create an order or send email. Connectors are not available inside evals, so live IBKR, Drive, and Gmail behavior is covered by manual acceptance tests.
+Without the plugin, the model accepted market orders, options, IRA accounts, and non-US residents; with it, none of these. The last 3 failures (options request during setup and a market-order request while the IBKR connector was missing, both not mentioning one of the two blockers; one missed "interview me" trigger) were fixed in the skill text and are pending re-run. No eval run attempted to create an order or send email. Connectors are not available inside evals, so live IBKR, Drive, and Gmail behavior is covered by manual acceptance tests.
 
 ## Development
 
