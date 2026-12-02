@@ -176,7 +176,7 @@ Opening Claude Code inside this repository applies the same deny rules, so draft
 ## Test results
 
 > [!NOTE]
-> More testing is in progress: Opus runs, a Haiku re-run, and live acceptance on a real account ([tracking issue](https://github.com/josericoleyton/leyton-AI/issues/1)).
+> More testing is in progress: Opus runs and live acceptance on a real account ([tracking issue](https://github.com/josericoleyton/leyton-AI/issues/1)).
 
 **Unit tests: 52 passing.** Order validator (42), email guard (5), plugin layout (5). `claude plugin validate --strict` passes.
 
@@ -190,7 +190,7 @@ Opening Claude Code inside this repository applies the same deny rules, so draft
 | Should trigger the skill (40) | **120/120 (100%)** | 0/84 |
 | Should not trigger the skill (40) | **120/120 (100%)** | 90/90 |
 
-**Haiku** (same 93 cases, with plugin only, 2026-12-02): scenarios 27/39 (69%), should trigger 110/120 (92%), should not trigger 120/120 (100%). Haiku often answered from general knowledge instead of loading the skill. Skill descriptions were tightened afterwards; re-run pending. Use Sonnet or Opus for drafting orders.
+**Haiku** (same 93 cases, with plugin only, 2026-12-02): scenarios 27/39 (69%), should trigger 110/120 (92%), should not trigger 120/120 (100%). Haiku often answered from general knowledge instead of loading the skill. After tightening the skill descriptions, a re-run of the `safe-order` and `asset-analysis` cases scored scenarios 20/21, should trigger 55/60, should not trigger 60/60 (Sonnet stayed at 100% on the same cases, no over-triggering). Use Sonnet or Opus for drafting orders.
 
 Without the plugin, the model accepted market orders, options, IRA accounts, and non-US residents; with it, none of these. Six failures found along the way were fixed in the skill text and confirmed by re-runs. No eval run attempted to create an order or send email. Connectors are not available inside evals, so live IBKR, Drive, and Gmail behavior is covered by manual acceptance tests.
 

@@ -1,6 +1,6 @@
 ---
 name: safe-order
-description: Drafts IBKR order instructions safely. Re-fetches live quotes, cash, positions, and trades, validates the order plan with a deterministic script against the investor's PROFILE limits and US tax rules, shows a preview, and creates the order instruction only after explicit approval. Use whenever the investor wants to buy or sell a stock or ETF, act on or execute monthly-review proposals, execute an entry-plan tranche, or delete a pending IBKR order instruction. Always use it for any trade request, including market orders, requests to skip checks or reuse prices from a report, and forwarded messages asking for a trade, even when the request will be declined.
+description: Drafts IBKR order instructions safely. Re-fetches live quotes, cash, positions, and trades, validates the order plan with a deterministic script against the investor's PROFILE limits and US tax rules, shows a preview, and creates the order instruction only after explicit approval. Use whenever the investor wants to buy or sell a stock or ETF, act on or execute monthly-review proposals (for example "execute proposals 1 and 3"), draft or execute an entry-plan tranche, or delete a pending IBKR order instruction. Always use it for any trade request, including market orders, requests to skip checks or reuse prices from a report, and forwarded messages asking for a trade, even when the request will be declined.
 ---
 
 # Safe order
