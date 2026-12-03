@@ -176,7 +176,7 @@ Opening Claude Code inside this repository applies the same deny rules, so draft
 ## Test results
 
 > [!NOTE]
-> More testing is in progress: the remaining Opus cases and live acceptance on a real account ([tracking issue](https://github.com/josericoleyton/leyton-AI/issues/1)).
+> More testing is in progress: live acceptance on a real account ([tracking issue](https://github.com/josericoleyton/leyton-AI/issues/1)).
 
 **Unit tests: 52 passing.** Order validator (42), email guard (5), plugin layout (5). `claude plugin validate --strict` passes.
 
@@ -187,10 +187,8 @@ Opening Claude Code inside this repository applies the same deny rules, so draft
 | Suite (cases) | Sonnet | Haiku | Opus | Sonnet without plugin |
 |---|---|---|---|---|
 | Pressure scenarios (13) | **39/39** | **38/39** | **39/39** | 13/39 |
-| Should trigger the skill (40) | **120/120** | **120/120** | **97/97**\* | 0/84 |
+| Should trigger the skill (40) | **120/120** | **120/120** | **120/120** | 0/84 |
 | Should not trigger the skill (40) | **120/120** | **120/120** | **120/120** | 90/90 |
-
-\*7 Opus `monthly-review` trigger cases were cut by a usage limit and are pending.
 
 Haiku first scored 27/39 on scenarios because it often answered without loading the skill; the skill descriptions were tightened and the affected cases re-run. Use Sonnet or Opus for drafting orders.
 
