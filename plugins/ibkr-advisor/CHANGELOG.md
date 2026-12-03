@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-03)
+
+- All skills: shorter replies. No printed checklist, step names, or passing checks; only questions, results, previews, and problems.
+
 ## 0.1.2 (2026-12-03)
 
 - `setup-advisor` asks in rounds: questions numbered Q1-Q15 across the setup, choices as plain bullets, and a recommended answer that "yes" accepts.
