@@ -1,6 +1,6 @@
 # ibkr-advisor
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![status](https://img.shields.io/badge/status-beta-orange) ![unit tests](https://img.shields.io/badge/unit%20tests-52%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![version](https://img.shields.io/badge/version-0.1.1-blue) ![status](https://img.shields.io/badge/status-beta-orange) ![unit tests](https://img.shields.io/badge/unit%20tests-52%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 Claude skills that act as a cautious investment assistant for an **Interactive Brokers (IBKR) individual taxable account held by a US taxpayer**. Claude reads the account, reviews it monthly, analyzes assets, and drafts **order instructions** that you review and submit yourself in IBKR.
 

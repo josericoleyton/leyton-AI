@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-03)
+
+- Plugin icon.
+- Clearer skill triggers (Haiku now loads `safe-order` and `asset-analysis` reliably).
+- `setup-advisor` names out-of-scope instruments even when a connector is missing; `safe-order` states a missing IBKR connector.
+- Evals complete on Sonnet, Haiku, and Opus.
+
 ## 0.1.0 (2026-12-01)
 
 First beta.
