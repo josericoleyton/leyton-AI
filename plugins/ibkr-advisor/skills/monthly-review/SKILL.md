@@ -15,6 +15,8 @@ Produces a review report and a list of proposed orders. It never creates order i
 - **Report what is missing.** A scheduled run can finish "successfully" with a connector absent, so the report's first section states every tool or data source that failed.
 - End every recommendation with: *Automated analysis, not registered investment advice; the decision is yours.*
 
+**Keep replies short.** Track the workflow below internally: never print the checklist, step names, tool calls, or checks that passed (such as connectors or flow type). Show only what the investor must read or decide: questions, requested results, previews, and problems. No preamble or recap.
+
 Tool names: "IBKR `x`" is the Interactive Brokers (IBKR) connector tool `x` (`mcp__claude_ai_Interactive_Brokers_IBKR__x` in Claude Code); "Gmail / Google Drive / Google Docs / Google Sheets `x`" are those connectors' tools.
 
 ## Workflow
