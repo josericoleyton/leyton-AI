@@ -2,7 +2,7 @@
 
 ## 0.1.2 (2026-12-03)
 
-- `setup-advisor` asks one question per message with lettered options (AskUserQuestion in Claude Code), so quick-reply buttons match the question.
+- `setup-advisor` asks in rounds: questions numbered Q1-Q15 across the setup, choices as plain bullets, and a recommended answer that "yes" accepts.
 - `setup-advisor` no longer declines to propose allocations; it presents the model portfolios and the investor decides.
 - Eligibility handles dual tax residents.
 
