@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-03)
+
+- `setup-advisor` asks one question per message with lettered options (AskUserQuestion in Claude Code), so quick-reply buttons match the question.
+- `setup-advisor` no longer declines to propose allocations; it presents the model portfolios and the investor decides.
+- Eligibility handles dual tax residents.
+
 ## 0.1.1 (2026-12-03)
 
 - Plugin icon.
