@@ -1,10 +1,10 @@
 # Risk tiers
 
-Pick the tier from interview Q6 (largest tolerable drop). Q5 and Q7 can lower it one step, never raise it.
+Pick the tier from the interview's **Largest drop** answer. **Reaction** and **Experience** can lower it one step, never raise it.
 
 | Parameter | Conservative | Moderate | Aggressive |
 |---|---|---|---|
-| Tolerable drop (Q6) | up to 15% | 16-30% | over 30% |
+| Tolerable drop | up to 15% | 16-30% | over 30% |
 | Equity share (core stocks + satellite) | about 25-30% | about 55-60% | up to 100% |
 | Satellite sleeve (`satellite_pct`) | 5% | 20% | 30% |
 | Max single satellite position (`max_satellite_position_pct`) | 3% | 5% | 8% |

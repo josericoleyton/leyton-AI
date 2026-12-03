@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-12-03)
+
+- `setup-advisor` numbers every question Q1, Q2... in the order asked, starting with eligibility; one round per message.
+
 ## 0.1.3 (2026-12-03)
 
 - All skills: shorter replies. No printed checklist, step names, or passing checks; only questions, results, previews, and problems.
